@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>상대참조</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; background-color: #f3f2f1; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 30px; }
+        
+        /* 중앙 정렬 & 배경색이 들어간 타이틀 */
+        .title-banner { background-color: #107C41; color: white; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 25px; }
+        .header-title { font-size: 28px; margin: 0; font-weight: 800; letter-spacing: 1px; }
+        
+        .section-title { font-size: 18px; color: #107C41; border-bottom: 2px solid #107C41; padding-bottom: 5px; margin-top: 25px; margin-bottom: 10px; font-weight: bold; }
+        
+        .explanation { font-size: 15px; background: #e8f5e9; padding: 15px; border-radius: 6px; line-height: 1.6; }
+        .highlight { font-weight: bold; color: #d83b01; }
+        
+        .usage-box { background: #f8f9fa; border: 1px dashed #c8c6c4; padding: 15px; border-radius: 6px; font-size: 16px; color: #005fcc; font-weight: bold; }
+        
+        .excel-ui { border: 1px solid #c8c6c4; border-radius: 4px; overflow: hidden; font-family: 'Segoe UI', sans-serif; margin-top: 20px; }
+        
+        .formula-bar { display: flex; align-items: center; background: white; padding: 12px 15px; border-bottom: 1px solid #c8c6c4; }
+        .fx-icon { font-weight: bold; font-style: italic; color: #666; margin-right: 15px; user-select: none; font-size: 20px;}
+        .formula-input { flex-grow: 1; font-family: Consolas, monospace; font-size: 24px; letter-spacing: 0.5px; padding: 4px; font-weight: bold; }
+        
+        .excel-table { width: 100%; border-collapse: collapse; background: white; text-align: center; }
+        .excel-table th { background: #f3f2f1; border: 1px solid #c8c6c4; font-weight: normal; color: #666; padding: 4px; }
+        .excel-table td { border: 1px solid #c8c6c4; padding: 8px; position: relative; }
+        .excel-table .row-header { background: #f3f2f1; color: #666; width: 30px; }
+        
+        .result-cell { font-weight: bold; color: #d83b01; background-color: #fff3e0; cursor: pointer; transition: background-color 0.2s; }
+        .result-cell:hover { background-color: #ffe0b2; }
+        .result-cell.active-cell { outline: 2px solid #107C41; outline-offset: -2px; }
+        
+        /* 데이터 참조 셀 하이라이팅 (파란색, 빨간색) */
+        .highlight-b { background-color: rgba(0, 120, 212, 0.1) !important; border: 2px solid #0078D4 !important; }
+        .highlight-c { background-color: rgba(216, 27, 96, 0.1) !important; border: 2px solid #D81B60 !important; }
+        
+        .instruction { font-size: 14px; color: #666; margin-bottom: 10px; text-align: right; font-weight: bold; }
+        .emoji-text { font-size: 16px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="title-banner">
+        <h1 class="header-title">상대참조 (Relative Reference)</h1>
+    </div>
+    
+    <div class="section-title">1. 참조의 원리</div>
+    <div class="explanation">
+        수식을 복사해서 다른 칸에 붙여넣으면, <strong>계산에 사용된 셀 주소도 이동한 칸 수만큼 자동으로 따라 이동</strong>하는 원리입니다.<br>
+        컴퓨터는 "B2와 C2를 곱해라"가 아니라, <strong><span class="highlight">"현재 칸에서 왼쪽 두 번째 칸과 첫 번째 칸을 곱해라"</span></strong>로 인식하기 때문입니다.
+    </div>
+
+    <div class="section-title">2. 사용 방법</div>
+    <div class="usage-box">
+        가장 위쪽의 결과(D2)를 먼저 계산한 뒤, 셀 오른쪽 아래의 점(채우기 핸들)을 마우스로 잡고 아래로 끌어내립니다.
+    </div>
+
+    <div class="section-title">3. 실습 예시</div>
+    <div class="instruction">💡 총액 칸(D열)을 위에서부터 차례대로 클릭해 보세요! 참조하는 셀 위치가 어떻게 따라오는지 확인할 수 있습니다.</div>
+    
+    <div class="excel-ui">
+        <div class="formula-bar">
+            <span class="fx-icon">fx</span>
+            <div class="formula-input" id="formula-display"></div>
+        </div>
+        <table class="excel-table">
+            <thead>
+                <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="row-header">1</td>
+                    <td style="background: #f3f2f1; font-weight:bold;">품목</td>
+                    <td style="background: #f3f2f1; font-weight:bold;">단가 (원)</td>
+                    <td style="background: #f3f2f1; font-weight:bold;">수량 (개)</td>
+                    <td style="background: #f3f2f1; font-weight:bold;">총액 (원)</td>
+                </tr>
+                <tr>
+                    <td class="row-header">2</td>
+                    <td class="emoji-text">📓 노트</td>
+                    <td id="cell-b2">1500</td>
+                    <td id="cell-c2">2</td>
+                    <td class="result-cell" id="res2" onclick="showFormula(2)">3000</td>
+                </tr>
+                <tr>
+                    <td class="row-header">3</td>
+                    <td class="emoji-text">🖊️ 볼펜</td>
+                    <td id="cell-b3">500</td>
+                    <td id="cell-c3">4</td>
+                    <td class="result-cell" id="res3" onclick="showFormula(3)">2000</td>
+                </tr>
+                <tr>
+                    <td class="row-header">4</td>
+                    <td class="emoji-text">✏️ 연필</td>
+                    <td id="cell-b4">1200</td>
+                    <td id="cell-c4">3</td>
+                    <td class="result-cell" id="res4" onclick="showFormula(4)">3600</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function highlightExcelFormula(text) {
+        let result = text
+            .replace(/(B2|B3|B4)/g, '<span style="color:#0078D4; font-weight:bold;">$1</span>')
+            .replace(/(C2|C3|C4)/g, '<span style="color:#D81B60; font-weight:bold;">$1</span>');
+        return result;
+    }
+
+    function showFormula(row) {
+        // 모든 하이라이트 초기화
+        for(let i=2; i<=4; i++) {
+            document.getElementById('cell-b'+i).classList.remove('highlight-b');
+            document.getElementById('cell-c'+i).classList.remove('highlight-c');
+            document.getElementById('res'+i).classList.remove('active-cell');
+        }
+        
+        // 클릭한 행 하이라이트 적용
+        document.getElementById('cell-b'+row).classList.add('highlight-b');
+        document.getElementById('cell-c'+row).classList.add('highlight-c');
+        document.getElementById('res'+row).classList.add('active-cell');
+        
+        let price = parseInt(document.getElementById('cell-b'+row).innerText);
+        let qty = parseInt(document.getElementById('cell-c'+row).innerText);
+        let total = price * qty;
+        
+        let formulaStr = `=B${row}*C${row}   // ➔ ${total}`;
+        document.getElementById('formula-display').innerHTML = highlightExcelFormula(formulaStr);
+    }
+
+    // 화면 로드 시 첫 번째 행 실행
+    showFormula(2);
+</script>
+
+</body>
+</html>
